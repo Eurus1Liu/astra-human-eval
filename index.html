@@ -495,42 +495,35 @@
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 24px 26px;
-      margin-top: 10px;
+      padding: 28px 28px;
+      margin-top: 12px;
       box-shadow: var(--shadow);
     }
     .complete-card[hidden] { display: none; }
     .complete-card h2 {
-      margin: 0 0 6px;
+      margin: 0 0 8px;
       font-size: 23px;
       color: var(--teal);
     }
-    .code-box {
-      background: var(--paper);
-      border: 1.5px solid var(--teal);
+    .submit-banner {
+      margin: 16px 0 18px;
+      padding: 16px 18px;
       border-radius: 9px;
-      padding: 14px 16px;
-      margin: 16px 0;
-    }
-    .code-box-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .code-output {
-      width: 100%;
-      font-family: var(--mono);
-      font-size: 13px;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      padding: 10px 12px;
-      word-break: break-all;
+      border: 1.5px solid var(--teal);
+      background: var(--teal-soft);
       color: var(--ink);
-      user-select: all;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+    .submit-banner.pending {
+      border-color: var(--line);
+      background: var(--paper);
+      color: var(--muted);
+    }
+    .submit-banner.error {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--rust);
     }
     .export-actions {
       display: flex;
@@ -538,22 +531,7 @@
       gap: 10px;
       margin-top: 14px;
     }
-    .toast {
-      display: inline-block;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--teal);
-      margin-left: 8px;
-    }
-    .cloud-status {
-      font-size: 13px;
-      padding: 8px 12px;
-      border-radius: 6px;
-      margin-top: 10px;
-      background: var(--teal-soft);
-      color: var(--teal);
-    }
-    .cloud-status[hidden] { display: none; }
+    .export-actions [hidden] { display: none; }
 
     /* Side-by-side Zoom Lightbox */
     .lightbox {
@@ -765,34 +743,21 @@
       </footer>
     </main>
 
-    <!-- Completion & Export View -->
+    <!-- Completion View (Automatic Submission) -->
     <section class="complete-card" id="completeCard" hidden>
-      <h2>已完成全部 30 组评测，感谢您的参与！</h2>
+      <h2 id="completeTitle">已完成全部 30 组评测，感谢您的参与！</h2>
       <p id="completeSummary" style="margin:4px 0 0;color:var(--muted);font-size:14.5px;"></p>
-      <div id="cloudStatus" class="cloud-status" hidden></div>
 
-      <div class="code-box">
-        <div class="code-box-head">
-          <div>
-            <b style="font-size:15px;">方式一（最便捷）：一键复制「评测结果码」发送给组织者</b>
-            <div style="font-size:12.5px;color:var(--muted);">包含您全部 30 组盲测顺序与双题选择，可直接粘贴到微信、飞书或邮件发送</div>
-          </div>
-          <div>
-            <button type="button" class="primary-btn" id="btnCopyCode">一键复制结果码</button>
-            <span class="toast" id="copyToast" hidden>已复制 ✓</span>
-          </div>
-        </div>
-        <div class="code-output" id="resultCodeBox">—</div>
+      <div id="submitBanner" class="submit-banner pending">
+        <b id="submitBannerTitle">正在自动提交您的评测结果……</b>
+        <div id="submitBannerDesc" style="margin-top:4px;font-size:13.5px;">请稍候（约 1 秒），系统正在将答卷同步至云端数据库。</div>
       </div>
 
-      <div style="font-size:13.5px;color:var(--muted);margin-bottom:6px;">
-        <b>方式二：下载结果文件备份</b>（也可将 JSON 文件发送给评测组织者汇总）
-      </div>
       <div class="export-actions">
-        <button type="button" class="secondary-btn" id="btnDownloadJson">下载结果 JSON ↓</button>
-        <button type="button" class="secondary-btn" id="btnDownloadCsv">下载答卷明细 CSV ↓</button>
+        <button type="button" class="primary-btn" id="btnRetrySubmit" hidden>重新提交答卷</button>
+        <button type="button" class="secondary-btn" id="btnDownloadJson" hidden>下载本地答卷备份 (.json) ↓</button>
         <button type="button" class="secondary-btn" id="btnBackReview">← 返回检查/修改答案</button>
-        <button type="button" class="secondary-btn" id="btnResetNew" style="margin-left:auto;color:var(--rust);">清空并开始新评测者作答</button>
+        <button type="button" class="secondary-btn" id="btnResetNew" style="margin-left:auto;color:var(--rust);">清空并开始下一位评测者作答</button>
       </div>
     </section>
   </div>
@@ -1083,10 +1048,10 @@
         elBtnPrev.disabled = idx === 0;
         var allDone = countCompleted() === TOTAL;
         if (idx === TOTAL - 1 && isPairDone(q.id)) {
-          elBtnNext.textContent = allDone ? "完成并生成结果 →" : "定位未答题 →";
+          elBtnNext.textContent = allDone ? "完成并提交 →" : "定位未答题 →";
           elBtnNext.classList.toggle("finish-ready", allDone);
         } else if (allDone) {
-          elBtnNext.textContent = idx === TOTAL - 1 ? "完成并生成结果 →" : "下一组 →";
+          elBtnNext.textContent = idx === TOTAL - 1 ? "完成并提交 →" : "下一组 →";
           elBtnNext.classList.toggle("finish-ready", idx === TOTAL - 1);
         } else {
           elBtnNext.textContent = "下一组 →";
@@ -1145,10 +1110,7 @@
           " 分钟";
 
         var code = window.AstraCodec.encodeResultCode(session, TOTAL);
-        document.getElementById("resultCodeBox").textContent = code;
-        document.getElementById("copyToast").hidden = true;
-
-        maybeSubmitCloud(code);
+        submitToCloud(code);
       }
 
       function buildExportPayload(code) {
@@ -1184,34 +1146,65 @@
         };
       }
 
-      function maybeSubmitCloud(code) {
-        var endpoint = (CFG.submitEndpoint || "").trim();
-        var elStatus = document.getElementById("cloudStatus");
-        if (!endpoint) {
-          elStatus.hidden = true;
-          return;
-        }
+      function submitToCloud(code) {
+        var endpoint = (CFG.submitEndpoint || "/api/submit").trim();
+        var elBanner = document.getElementById("submitBanner");
+        var elTitle = document.getElementById("submitBannerTitle");
+        var elDesc = document.getElementById("submitBannerDesc");
+        var btnRetry = document.getElementById("btnRetrySubmit");
+        var btnBackup = document.getElementById("btnDownloadJson");
+
         if (session.cloudSubmitted) {
-          elStatus.textContent = "已自动同步至云端收集库 ✓（同时建议复制下方结果码备用）";
-          elStatus.hidden = false;
+          elBanner.className = "submit-banner";
+          elTitle.textContent = "✓ 您的评测结果已自动提交成功！";
+          elDesc.textContent = "答卷已安全收录至云端，无需任何额外操作，现在可以直接关闭本页面。（如需调整答案，点击下方返回修改后会自动更新提交）";
+          btnRetry.hidden = true;
+          btnBackup.hidden = true;
           return;
         }
-        elStatus.textContent = "正在同步评测结果至云端……";
-        elStatus.hidden = false;
-        fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(buildExportPayload(code))
-        })
-          .then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            session.cloudSubmitted = true;
-            saveSession();
-            elStatus.textContent = "已自动同步至云端收集库 ✓（同时可复制下方结果码作为备份）";
+
+        elBanner.className = "submit-banner pending";
+        elTitle.textContent = "正在自动提交您的评测结果……";
+        elDesc.textContent = "请稍候，系统正在将 30 组选择自动保存至云端数据库。";
+        btnRetry.hidden = true;
+        btnBackup.hidden = true;
+
+        var payload = JSON.stringify(buildExportPayload(code));
+
+        function attempt(retriesLeft) {
+          fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: payload
           })
-          .catch(function () {
-            elStatus.textContent = "云端自动同步未连接，请直接复制下方「评测结果码」或下载 JSON 发送给组织者。";
-          });
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.json();
+            })
+            .then(function (data) {
+              if (!data || !data.ok) throw new Error("Invalid response");
+              session.cloudSubmitted = true;
+              saveSession();
+              elBanner.className = "submit-banner";
+              elTitle.textContent = "✓ 您的评测结果已自动提交成功！";
+              elDesc.textContent = "答卷已安全收录至云端，无需复制任何代码或发送文件，现在可以直接关闭本页面。";
+              btnRetry.hidden = true;
+              btnBackup.hidden = true;
+            })
+            .catch(function () {
+              if (retriesLeft > 0) {
+                setTimeout(function () { attempt(retriesLeft - 1); }, 900);
+                return;
+              }
+              elBanner.className = "submit-banner error";
+              elTitle.textContent = "网络连接暂时异常，尚未完成云端同步";
+              elDesc.textContent = "请检查网络后点击下方「重新提交答卷」，或下载本地答卷备份文件发送给评测组织者。";
+              btnRetry.hidden = false;
+              btnBackup.hidden = false;
+            });
+        }
+
+        attempt(1);
       }
 
       function selectChoice(qKey, val) {
@@ -1239,7 +1232,7 @@
         var nowDone = isPairDone(q.id);
         var allDone = countCompleted() === TOTAL;
         if (idx === TOTAL - 1 && nowDone) {
-          elBtnNext.textContent = allDone ? "完成并生成结果 →" : "定位未答题 →";
+          elBtnNext.textContent = allDone ? "完成并提交 →" : "定位未答题 →";
           elBtnNext.classList.toggle("finish-ready", allDone);
         }
 
@@ -1385,23 +1378,11 @@
         else if (e.key === "ArrowRight") { e.preventDefault(); elBtnNext.click(); }
       });
 
-      // Completion exports
-      document.getElementById("btnCopyCode").addEventListener("click", function () {
-        var code = document.getElementById("resultCodeBox").textContent;
-        var toast = document.getElementById("copyToast");
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).then(function () {
-            toast.hidden = false;
-          });
-        } else {
-          var ta = document.createElement("textarea");
-          ta.value = code;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          toast.hidden = false;
-        }
+      // Completion retry & fallback backup
+      document.getElementById("btnRetrySubmit").addEventListener("click", function () {
+        var code = window.AstraCodec.encodeResultCode(session, TOTAL);
+        session.cloudSubmitted = false;
+        submitToCloud(code);
       });
 
       function triggerDownload(filename, content, mime) {
@@ -1425,39 +1406,9 @@
         var payload = buildExportPayload(code);
         var ts = new Date().toISOString().slice(0, 10);
         triggerDownload(
-          "Astra-盲测结果-" + safeTag(session.rater) + "-" + ts + ".json",
+          "Astra-盲测备份-" + safeTag(session.rater) + "-" + ts + ".json",
           JSON.stringify(payload, null, 2),
           "application/json;charset=utf-8"
-        );
-      });
-
-      document.getElementById("btnDownloadCsv").addEventListener("click", function () {
-        var code = window.AstraCodec.encodeResultCode(session, TOTAL);
-        var payload = buildExportPayload(code);
-        var lines = [
-          "\uFEFF题号,题目,图A哈希,图B哈希,问题1_图文一致性_位置,问题1_选中图像,问题2_视觉质量_位置,问题2_选中图像,耗时毫秒,评测者"
-        ];
-        payload.records.forEach(function (r) {
-          lines.push(
-            [
-              r.id,
-              '"' + r.title.replace(/"/g, '""') + '"',
-              r.left_img,
-              r.right_img,
-              r.q1_alignment_side,
-              r.q1_selected_img,
-              r.q2_quality_side,
-              r.q2_selected_img,
-              r.elapsed_ms,
-              '"' + (payload.rater || "").replace(/"/g, '""') + '"'
-            ].join(",")
-          );
-        });
-        var ts = new Date().toISOString().slice(0, 10);
-        triggerDownload(
-          "Astra-盲测明细-" + safeTag(session.rater) + "-" + ts + ".csv",
-          lines.join("\r\n"),
-          "text/csv;charset=utf-8"
         );
       });
 
@@ -1466,7 +1417,7 @@
       });
 
       document.getElementById("btnResetNew").addEventListener("click", function () {
-        if (!window.confirm("确定要清空当前浏览器的作答记录，开始一位新评测者的盲测吗？（请确保已复制结果码或下载 JSON）")) {
+        if (!window.confirm("确定要清空当前浏览器的作答记录，开始下一位评测者的盲测吗？")) {
           return;
         }
         session = createNewSession("");

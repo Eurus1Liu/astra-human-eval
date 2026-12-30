@@ -2,8 +2,10 @@
 ._*
 Thumbs.db
 
-# 研究者专用统计看板、模型真值表与内部部署说明仅保留在本地，不推送到公开仓库以防评测者查看源码剧透
+# 研究者专用统计看板、模型真值表、管理密钥与内部部署说明仅保留在本地，不推送到公开仓库
 admin.html
 assets/ground_truth.js
+assets/admin_secret.js
 LOCAL_GUIDE.md
 deploy/
+.wrangler/

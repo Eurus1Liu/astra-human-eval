@@ -1,0 +1,8 @@
+name = "astra-human-eval"
+pages_build_output_dir = "."
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "astra-human-eval-db"
+database_id = "16f7c5bd-864c-4ac8-b2cd-57900e58fd19"
